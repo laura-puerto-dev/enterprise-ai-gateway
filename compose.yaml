@@ -26,8 +26,58 @@ services:
       - backend
     volumes:
       - postgres_data:/var/lib/postgresql/data
+  gateway:
+    image: ghcr.io/berriai/litellm:v1.116.0@sha256:3da50b8ad7c69c7188b1da1bde3c42f0b60d87abdf4d931a374e916dfc041c31
+    command:
+      - --config
+      - /app/config.yaml
+      - --port
+      - "4000"
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?LITELLM_MASTER_KEY is required}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?LITELLM_SALT_KEY is required}
+      DATABASE_URL: "postgresql://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB is required}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness', timeout=5).close()"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    cpus: 2.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /app/.cache:rw,nosuid,nodev,size=64m,uid=65532,gid=65532,mode=0700
+      - /tmp:rw,nosuid,nodev,size=64m,mode=1777
+    ports:
+      - "127.0.0.1:4000:4000"
+    networks:
+      - frontend
+      - backend
+    volumes:
+      - type: bind
+        source: ./gateway/config.yaml
+        target: /app/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
 
 networks:
+  frontend:
+    driver: bridge
   backend:
     driver: bridge
     internal: true
