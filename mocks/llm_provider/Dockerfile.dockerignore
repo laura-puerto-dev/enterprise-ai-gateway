@@ -1,0 +1,16 @@
+# Deny all files by default.
+**
+
+# Allow the application source files.
+!mocks/__init__.py
+!mocks/llm_provider/__init__.py
+!mocks/llm_provider/main.py
+!mocks/llm_provider/models.py
+!mocks/llm_provider/schemas.py
+
+# Allow the generated runtime dependency manifest.
+!mocks/llm_provider/requirements.txt
+
+# Allow the container build definition.
+!mocks/llm_provider/Dockerfile
+!mocks/llm_provider/Dockerfile.dockerignore

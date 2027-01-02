@@ -18,6 +18,7 @@ dev = [
 ]
 mock-provider = [
     "fastapi==0.170.9",
+    "pydantic==2.14.4",
     "uvicorn==0.58.0",
 ]
 
