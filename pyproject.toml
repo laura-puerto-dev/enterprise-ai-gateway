@@ -16,10 +16,18 @@ dev = [
     "python-dotenv>=1.2.5",
     "ruff>=0.17.8",
 ]
+mock-provider = [
+    "fastapi==0.170.9",
+    "uvicorn==0.58.0",
+]
 
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+
+[[tool.uv.index]]
+url = "https://pypi.org/simple"
+default = true
 
 [tool.ruff.lint]
 select = [
