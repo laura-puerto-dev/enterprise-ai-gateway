@@ -105,7 +105,11 @@ The verification process validated the signature, certificate trust chain, expec
 
 Docker Scout reported no critical or high-severity findings for the inspected linux/amd64 image.
 
-These results represent a point-in-time assessment. Final security advisory review, runtime hardening, and functional validation remain pending.
+These results represent a point-in-time assessment.
+
+Initial runtime hardening and functional validation have been completed, as documented in [ADR 0003](0003-enforce-container-runtime-isolation.md).
+
+Security advisory reassessment and end-to-end LLM request validation remain pending.
 
 ### PostgreSQL
 
@@ -140,10 +144,25 @@ A temporary exception has been accepted for PostgreSQL 17.12-alpine.
 - No Docker socket access.
 - No sensitive host filesystem mounts.
 - No published PostgreSQL port.
-- Restricted network connectivity.
-- No external network access during mock-provider testing.
+- PostgreSQL connected exclusively to the internal backend network.
+- No direct external network access from PostgreSQL.
+- Gateway HTTP endpoint published exclusively on the host loopback interface.
 - No real business data or production credentials.
 - Minimum required runtime privileges.
+
+The network architecture was refined during implementation to support
+host connectivity and future external LLM provider integrations.
+
+The gateway is connected to both the frontend and backend networks,
+while PostgreSQL remains connected exclusively to the internal backend
+network.
+
+Gateway outbound connectivity introduces additional residual risk.
+A compromised gateway could potentially access database resources and
+transmit information externally.
+
+This architectural refinement and its compensating controls are
+documented in [ADR 0003](0003-enforce-container-runtime-isolation.md).
 
 **Review deadline:** Before completion of Phase 1 — Core AI Gateway.
 
@@ -216,7 +235,11 @@ Container isolation reduces host exposure but does not eliminate the possibility
 - Introduce controlled dependency update workflows.
 - Define machine-readable vulnerability exception policies when justified.
 - Establish recurring security reassessment.
-- Implement and validate container runtime hardening.
+- Continuously reassess container runtime hardening as platform capabilities evolve.
+
+## Related Decisions
+
+- [ADR 0003: Enforce Container Runtime Isolation](0003-enforce-container-runtime-isolation.md)
 
 ## References
 
